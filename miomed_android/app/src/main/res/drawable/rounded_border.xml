@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <!-- Colore del bordo -->
+    <stroke
+        android:width="1dp"
+        android:color="@color/miomed" /> <!-- Grigio chiaro -->
+
+    <!-- Raggio degli angoli (Angoli arrotondati) -->
+    <corners android:radius="8dp" />
+
+    <!-- Colore di sfondo (neutro) -->
+    <solid android:color="#FFFFFF" /> <!-- Bianco -->
+</shape>

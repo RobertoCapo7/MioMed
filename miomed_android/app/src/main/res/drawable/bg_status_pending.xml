@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <!-- Colore di sfondo per lo stato "In Attesa" -->
+    <solid android:color="#FFA000" />
+
+    <!-- Angoli arrotondati -->
+    <corners android:radius="8dp" />
+
+    <!-- Piccolo padding interno (opzionale, ma utile per i badge) -->
+    <padding android:left="4dp" android:right="4dp" android:top="2dp" android:bottom="2dp" />
+</shape>

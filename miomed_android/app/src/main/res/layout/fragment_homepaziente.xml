@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8F9FA">
+
+    <ImageView
+        android:id="@+id/imageLogo"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="24dp"
+        android:src="@drawable/icona"
+        app:tint="@color/miomed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="24dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="@+id/imageLogo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/imageLogo"
+        app:layout_constraintTop_toTopOf="@+id/imageLogo">
+
+        <TextView
+            android:id="@+id/textUserName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ciao, Utente"
+            android:textColor="@color/black"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Di chi hai bisogno oggi?"
+            android:textColor="#757575"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/searchCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="24dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imageLogo">
+
+        <androidx.appcompat.widget.SearchView
+            android:id="@+id/searchViewDottori"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@android:color/transparent"
+            app:iconifiedByDefault="false"
+            app:queryBackground="@android:color/transparent"
+            app:queryHint="Cerca specialista"
+            app:searchIcon="@drawable/ic_search" />
+    </androidx.cardview.widget.CardView>
+
+    <TextView
+        android:id="@+id/textCategories"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="32dp"
+        android:text="Specialisti"
+        android:textColor="@color/black"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/searchCard" />
+
+    <ScrollView
+        android:id="@+id/scrollViewCategories"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textCategories">
+
+        <GridLayout
+            android:id="@+id/gridSpecialists"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alignmentMode="alignMargins"
+            android:columnCount="2"
+            android:columnOrderPreserved="false"
+            android:useDefaultMargins="true">
+
+            <LinearLayout
+                android:id="@+id/btnDermatologo"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_dermatologo" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Dermatologo" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnDietista"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_dietista" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Dietista" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnUrologo"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_urologo" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Urologo" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnOculista"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_oculista" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Oculista" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnGinecologo"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_ginecologo" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Ginecologo" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnDentista"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_dentista" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Dentista" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnPsicologo"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_psicologo" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Psicologo" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnPsichiatra"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_psichiatra" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Psichiatra" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnPediatra"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_pediatra" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Pediatra" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnCardiologo"
+                style="@style/ModernSpecialistCard">
+                <ImageView
+                    style="@style/ModernSpecialistIcon"
+                    android:src="@drawable/ic_cardiologo" />
+                <TextView
+                    style="@style/ModernSpecialistText"
+                    android:text="Cardiologo" />
+            </LinearLayout>
+
+        </GridLayout>
+    </ScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewRisultati"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/searchCard"
+        tools:listitem="@layout/item_dottore"/>
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/groupStaticContent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="textCategories, scrollViewCategories" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_cerca"
+        android:icon="@drawable/ic_search"
+        android:title="Cerca" />
+
+    <item
+        android:id="@+id/nav_visite"
+        android:icon="@drawable/ic_visite"
+        android:title="Visite" />
+
+    <item
+        android:id="@+id/nav_cartella"
+        android:icon="@drawable/ic_cartellaclinica"
+        android:title="Cartella Clinica" />
+
+    <item
+        android:id="@+id/nav_profilo"
+        android:icon="@drawable/ic_profile"
+        android:title="Profilo" />
+
+</menu>
