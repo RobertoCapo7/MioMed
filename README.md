@@ -58,6 +58,10 @@ La piattaforma permette l'interazione tra due attori principali tramite un'appli
 * **Identity & Access Management (IAM):** Keycloak
 * **Protocolli di Sicurezza:** OAuth 2.0, OpenID Connect, JWT Token
 * **Client Mobile:** App Android nativa con Material Design, Jetpack Security, Retrofit e OkHttp 
+* **Panoramica architetturale**
+<p align="center">
+  <img src="img/schema.png" width="500">
+</p>
 
 # Guida alla replicazione
 ## Download e Configurazione MySQL
