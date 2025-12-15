@@ -30,6 +30,7 @@ MioMed è una piattaforma di telemedicina sviluppata per l’esame di Sicurezza 
   - [Mitigazione degli Attacchi a Livello di Rete](#mitigazione-degli-attacchi-a-livello-di-rete)
   - [Strategie di Sicurezza Implementate](#strategie-di-sicurezza-implementate)
   - [Salvataggio/Aggiornamento sicuro Token JWT in Android](#salvataggioaggiornamento-sicuro-token-jwt-in-android)
+  - [Considerazioni su alcune criticità di sicurezza riscontrate](#considerazioni-su-alcune-criticità-di-sicurezza-riscontrate)
 - [Test di Utilizzo](#test-di-utilizzo)
   - [Registrazione del dottore](#registrazione-del-dottore)
   - [Registrazione del paziente e compilazione della cartella clinica](#registrazione-del-paziente-e-compilazione-della-cartella-clinica)
@@ -609,6 +610,14 @@ Sono state utilizzate le annotazioni @PreAuthorize("hasRole('...')") per assicur
 Il token di accesso (JWT) non viene mai memorizzato in chiaro. L'applicazione utilizza EncryptedSharedPreferences per cifrare il token prima della persistenza su disco. La crittografia sfrutta l'algoritmo AES-256 GCM e le chiavi crittografiche sono gestite e protette all'interno dell'Android Keystore System (supportato da hardware TEE/Secure Element), garantendo che il token rimanga illeggibile anche in caso di accesso fisico al file system del dispositivo.
 
 Il sistema gestisce la scadenza della sessione in due modalità complementari: un controllo preventivo all'avvio dell'app e un rinnovo reattivo durante il runtime. Quest'ultimo utilizza un OkHttp Authenticator custom che intercetta gli errori 401, rinnova le credenziali tramite Refresh Token in modo trasparente e riesegue le richieste fallite, garantendo un'esperienza fluida senza compromettere la sicurezza.
+
+## Considerazioni su alcune criticità di sicurezza riscontrate
+1. Una delle sfide principali nello sviluppo sicuro su piattaforma Android e Spring Boot riguarda la gestione dei dati sensibili in memoria (RAM). Tuttavia, l'ecosistema moderno di Java e Android presenta vincoli architetturali.
+Le API di Android (es. EditText.getText().toString()) restituiscono obbligatoriamente oggetti String.
+Le librerie di rete (Retrofit/OkHttp) e di serializzazione (Gson/Jackson) richiedono String per elaborare le richieste JSON.
+Il framework Spring Boot gestisce i DTO in ingresso utilizzando Stringhe. Poiché le Stringhe in Java sono immutabili, una volta create rimangono nello Heap fino al passaggio del Garbage Collector, esponendo un teorico rischio di **Memory Dump** se un attaccante ottenesse accesso fisico o root al dispositivo.
+
+2. Sebbene Keycloak rappresenti uno standard robusto per la gestione dell'identità (IAM), la sua architettura è progettata per proteggere l'accesso logico agli account, non l'infrastruttura di rete sottostante. Questa distinzione è critica poichè attaccanti e bot possono sfruttare il protocollo HTTP generando un elevato volume di richieste "lente" (Low and Slow attacks) che, simulando un traffico legittimo a bassa frequenza, riescono a eludere i firewall tradizionali (Packet Filtering) pur continuando a consumare risorse server nel tentativo di indovinare credenziali valide. L'analisi dei log dell'Identity Provider ha confermato questa vulnerabilità, evidenziando tentativi di User Enumeration e Brute Force (tracciati come eventi LOGIN_ERROR con causale user_not_found). Per contrastare il fenomeno sugli account legittimi, è stato attivato il modulo nativo di Brute Force Detection di Keycloak con una policy restrittiva (blocco dell'utenza per 15 minuti dopo 5 tentativi falliti). Tuttavia, è emerso un limite strutturale, tale protezione si attiva esclusivamente su utenti realmente censiti nel database. I tentativi di intrusione verso nomi utente inesistenti non innescano alcun blocco applicativo, lasciando il sistema esposto a scansioni continue. Di conseguenza, per garantire la resilienza dell'infrastruttura in ambiente di produzione e filtrare il traffico malevolo a monte dell'Application Server, è stata identificata come necessaria l'implementazione di un **Web Application Firewall (WAF)**.
 
 # Test di Utilizzo
 ## Registrazione del dottore
