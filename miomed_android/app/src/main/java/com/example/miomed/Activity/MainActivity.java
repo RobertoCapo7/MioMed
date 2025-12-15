@@ -75,6 +75,19 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(tempEmail).matches()) {
+            editTextEmail.setError("Inserisci un'email valida");
+            editTextEmail.requestFocus();
+            return;
+        }
+
+        String passwordRegex = "^(?=.*[0-9])(?=.*[A-Z]).{8,}$";
+        if (!tempPassword.matches(passwordRegex)) {
+            editTextPassword.setError("Password non valida (Min 8 car, 1 Maiusc, 1 Num)");
+            editTextPassword.requestFocus();
+            return;
+        }
+
         performKeycloakLogin(null);
     }
 
