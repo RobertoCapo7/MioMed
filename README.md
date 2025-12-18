@@ -28,8 +28,9 @@ MioMed è una piattaforma di telemedicina sviluppata per l’esame di Sicurezza 
   - [Protezione dati a riposo](#protezione-dati-a-riposo)
   - [Validazione e integrità dei file](#validazione-e-integrità-dei-file)
   - [Mitigazione degli Attacchi a Livello di Rete](#mitigazione-degli-attacchi-a-livello-di-rete)
-  - [Strategie di Sicurezza Implementate](#strategie-di-sicurezza-implementate)
+  - [Strategie di Sicurezza per la Protezione delle API](#strategie-di-sicurezza-per-la-protezione-delle-api)
   - [Salvataggio/Aggiornamento sicuro Token JWT in Android](#salvataggioaggiornamento-sicuro-token-jwt-in-android)
+  - [Sistema di autenticazione e refresh token](#sistema-di-autenticazione-e-refresh-token)
   - [Considerazioni su alcune criticità di sicurezza riscontrate](#considerazioni-su-alcune-criticità-di-sicurezza-riscontrate)
 - [Test di Utilizzo](#test-di-utilizzo)
   - [Registrazione del dottore](#registrazione-del-dottore)
@@ -592,17 +593,21 @@ Gli endpoint che richiedono l'autenticazione dell'utente sono limitati per imped
 2. **/doctors/referto/upload**: Analoga protezione implementata per la limitazione del caricamento di referti medici.
 3. **/admin/documento**: Protezione specifica per endpoint amministrativi critici, essenziale per mantenere l'integrità del sistema.
 
+Il meccanismo di rate limiting adotta un approccio diverso in base allo stato di autenticazione dell’utente:
+- **Utente autenticato**: il sistema utilizza lo username (o l’ID utente) come chiave di rate limiting. In questo modo, il limite resta associato all’account e continua ad applicarsi anche se l’utente cambia dispositivo o rete (e quindi indirizzo IP).
+- **Utente non autenticato**: il sistema utilizza l’indirizzo IP come riferimento.
+
 Oltre all'implementazione del Rate Limiting (Bucket4j) a livello applicativo (Layer 7), è stato introdotto un meccanismo di Difesa a Strati per contrastare tentativi di attacco Denial of Service (DoS) o Brute Force ad alta intensità, operando direttamente a livello di Firewall (Layer 3/4).
 
 Questo approccio garantisce che il traffico ostile venga scartato prima ancora di impegnare le risorse dell'applicazione sulle porte critiche 8443 e 8444. Il meccanismo è implementato tramite uno script di monitoraggio basato su tcpdump e pfctl (Packet Filter), che esegue un blocco dinamico e automatizzato degli indirizzi IP che superano una soglia di richiesta definita.
 
-## Strategie di Sicurezza Implementate
+## Strategie di Sicurezza per la Protezione delle API
 Il rischio di BOLA, ovvero la capacità di un utente di manipolare un identificatore di risorsa per accedere ai dati di un altro utente, è stato gestito in modo rigoroso.
 Nel PazienteController, ogni operazione che coinvolge dati sensibili (profilo, dati clinici, gestione dei referti) è strettamente vincolata all'identità dell'utente loggato. L'identità viene recuperata in modo sicuro dal token JWT, prevenendo qualsiasi accesso a dati di terze parti.
 
 Per i dottori, l'accesso alle cartelle cliniche e ai referti è sottoposto a un controllo di associazione esplicita. L'API non si limita a verificare che l'utente sia un "dottore", ma verifica che esista un record nel database che attesti l'autorizzazione di quel specifico dottore ad accedere ai dati di quel specifico paziente.
 
-In endpoint critici come il download dei referti, è stato implementato un meccanismo che esegue la verifica dell'autorizzazione (BOLA) prima di recuperare il payload completo dei dati binari dal database. Questo approccio difensivo limita l'impatto sul sistema in caso di tentativi di indovinare ID sequenziali da parte di un attaccante non autorizzato.
+In endpoint critici come il download dei referti, è stato implementato un meccanismo che esegue la verifica dell'autorizzazione prima di recuperare il payload completo dei dati binari dal database. Questo approccio difensivo limita l'impatto sul sistema in caso di tentativi di indovinare ID sequenziali da parte di un attaccante non autorizzato.
 
 L'utilizzo di un Identity Provider esterno Keycloak e di token JWT gestisce in modo sicuro l'identità dell'utente. Questa scelta mitiga la maggior parte dei rischi legati alla Broken Authentication, delegando la gestione di password, sessioni e multi-factor al sistema esterno.
 
@@ -615,6 +620,13 @@ Il token di accesso (JWT) non viene mai memorizzato in chiaro. L'applicazione ut
 
 Il sistema gestisce la scadenza della sessione in due modalità complementari: un controllo preventivo all'avvio dell'app e un rinnovo reattivo durante il runtime. Quest'ultimo utilizza un OkHttp Authenticator custom che intercetta gli errori 401, rinnova le credenziali tramite Refresh Token in modo trasparente e riesegue le richieste fallite, garantendo un'esperienza fluida senza compromettere la sicurezza.
 
+## Sistema di autenticazione e refresh token
+Il sistema MioMed adotta il protocollo OAuth 2.0 per la gestione delle identità e delle autorizzazioni, avvalendosi di Keycloak come Identity Provider (IdP). 
+L'integrità del sistema è garantita da una gestione rigorosa dei tempi di validità delle credenziali temporanee:
+- **Access Token:** Utilizzato per la validazione di ogni transazione verso le API di backend, ha una validità limitata a 5 minuti.
+- **Refresh Token:** Consente l'ottenimento di nuovi Access Token senza richiedere l'intervento dell'utente, garantendo la continuità operativa.
+
+L'architettura di sicurezza del client mobile integra la classe TokenAuthenticator, un componente specializzato basato sull'interfaccia Authenticator di OkHttp, progettato per garantire la persistenza della sessione utente attraverso il rinnovo automatico delle credenziali. Tale meccanismo opera secondo una logica di intercettazione reattiva, minimizzando le interruzioni dell'esperienza utente. Il processo di autenticazione si attiva esclusivamente nel momento in cui il server di backend restituisce un codice di errore HTTP 401 Unauthorized. Questo evento si verifica tipicamente al superamento della validità temporale dell'Access Token, impostata a 5 minuti nelle configurazioni di Keycloak. Il sistema accede alle EncryptedSharedPreferences per recuperare in modo sicuro il Refresh Token memorizzato localmente. Viene effettuata una chiamata sincrona agli endpoint di Keycloak utilizzando il flusso refresh_token per ottenere una nuova coppia di token. In caso di successo, i nuovi parametri (Access e Refresh Token) vengono sovrascritti nell'area protetta della memoria e la richiesta API originale viene ripetuta con le credenziali aggiornate. Qualora il Refresh Token risulti a sua volta scaduto, superando ad esempio il limite di 30 minuti di inattività (SSO Session Idle) o le 12 ore totali (SSO Session Max), l'applicazione esegue il metodo forceLogout().
 ## Considerazioni su alcune criticità di sicurezza riscontrate
 1. Una delle sfide principali nello sviluppo sicuro su piattaforma Android e Spring Boot riguarda la gestione dei dati sensibili in memoria (RAM). Tuttavia, l'ecosistema moderno di Java e Android presenta vincoli architetturali.
 Le API di Android (es. EditText.getText().toString()) restituiscono obbligatoriamente oggetti String.
